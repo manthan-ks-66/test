@@ -7,17 +7,26 @@ dotenv.config();
 
 const app = express();
 
+const allowedOrigins = [
+  "http://api.localhost:8080",
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "http://localhost:8080",
+  "http://localhost:80",
+  "http://localhost",
+  "https://writtes.com",
+  ...(process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(",") : []),
+].map((origin) => origin.trim());
+
 app.use(
   cors({
-    origin: [
-      "http://api.localhost:8080",
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "http://localhost:8080",
-      "http://localhost:80",
-      "http://localhost",
-      "https://writtes.com",
-    ],
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true,
@@ -42,6 +51,10 @@ app.get("/", (_, res) => {
     message: "OK",
     status: "success",
   });
+});
+
+app.get("/health", (_, res) => {
+  res.status(200).json({ status: "ok" });
 });
 
 // route imports
