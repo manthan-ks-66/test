@@ -1,36 +1,13 @@
 services:
-  s-one:
+  server:
     build:
       context: ./server
-    networks:
-      - writtes-net
-  s-two:
-    build:
-      context: ./server
-    networks:
-      - writtes-net
-  s-three:
-    build:
-      context: ./server
-    networks:
-      - writtes-net
-  app:
-    build:
-      context: .
-      dockerfile: nginx/Dockerfile
-    depends_on:
-      - s-one
-      - s-two
-      - s-three
     ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - /etc/letsencrypt:/etc/letsencrypt
-      - /var/www/certbot:/var/www/certbot
-    networks:
-      - writtes-net
-    restart: unless-stopped
-networks:
-  writtes-net:
-    driver: bridge
+      - "3000:3000"
+
+  client:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
